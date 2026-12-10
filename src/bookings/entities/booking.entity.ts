@@ -17,6 +17,7 @@ export class Booking {
 
     id!: number;
     vehicleId!: number;
+    // renterId!: number;
     renterId!: number;
     pickupDate!: string;
     returnDate!: string;

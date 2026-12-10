@@ -1,13 +1,13 @@
-// import { Controller } from '@nestjs/common';
 
-// @Controller('auth')
-// export class AuthController {}
 
 
 import {
+    Get,
+    UseGuards,
   Controller,
   Post,
   Body,
+  Req
 } from '@nestjs/common';
 
 import { AuthService } from './auth.service.js';
@@ -15,6 +15,8 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
+
 
 @Controller('auth')
 export class AuthController {
@@ -32,7 +34,6 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
-
   @Post('refresh')
   refresh(@Body() dto: RefreshTokenDto) {
     return this.authService.refreshTokens(dto.refreshToken);
@@ -42,4 +43,10 @@ export class AuthController {
   logout(@Body('userId') userId: number) {
     return this.authService.logout(Number(userId));
   }
+
+  @Get('profile')
+@UseGuards(JwtAuthGuard)
+getProfile(@Req() req: any) {
+  return req.user;
+}
 }
