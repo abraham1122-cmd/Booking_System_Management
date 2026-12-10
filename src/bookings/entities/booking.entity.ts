@@ -1,9 +1,9 @@
 
 
-export const enum Status {
+export const enum BookingStatus {
 
     PENDING = "Pending",
-    UNDERREVIEW = "UnderReview",
+    UNDER_REVIEW = "Under Review",
     CONFIRMED = "Confirmed",
     COMPLETED = "Completed",
     REJECTED = "Rejected",
@@ -18,9 +18,9 @@ export class Booking {
     id!: number;
     vehicleId!: number;
     renterId!: number;
-    pickUpDate!: number;
+    pickupDate!: number;
     returnDate!: number;
-//    status!: BookingsStatus;
+   status!: BookingStatus;
 
 
 
