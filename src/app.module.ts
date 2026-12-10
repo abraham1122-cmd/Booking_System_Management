@@ -12,7 +12,7 @@ import { PaymentsService } from './payments/payments.service.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { AvailiabilityController } from './availiability/availiability.controller.js';
 import { AvailiabilityService } from './availiability/availiability.service.js';
-import { AvailiabilityModule } from './availiability/availiability.module.js';
+import { AvailabilityModule } from './availiability/availiability.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
 import { AiModule } from './ai/ai.module.js';
 
@@ -43,7 +43,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsersModule,
     VehiclesModule,
     PaymentsModule,
-    AvailiabilityModule,
+    AvailabilityModule,
     BookingsModule,
     AiModule,
   ],
