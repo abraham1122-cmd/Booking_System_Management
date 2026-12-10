@@ -38,4 +38,15 @@ export class BookingsController {
   cancel(@Param('id', ParseIntPipe) id: number) {
     return this.bookingsService.cancel(id);
   }
+
+
+  @Patch(':id/approve')
+approve(@Param('id', ParseIntPipe) id: number) {
+  return this.bookingsService.approve(id);
+}
+
+@Patch(':id/reject')
+reject(@Param('id', ParseIntPipe) id: number) {
+  return this.bookingsService.reject(id);
+}
 }

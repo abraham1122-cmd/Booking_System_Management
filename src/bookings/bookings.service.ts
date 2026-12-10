@@ -80,4 +80,37 @@ export class BookingsService {
 
     return booking;
   }
+
+
+
+
+/////////
+
+  approve(id: number): Booking {
+  const booking = this.findOne(id);
+
+  if (booking.status !== BookingStatus.PENDING) {
+    throw new ConflictException(
+      'Only pending bookings can be approved',
+    );
+  }
+
+  booking.status = BookingStatus.APPROVED;
+
+  return booking;
+}
+
+reject(id: number): Booking {
+  const booking = this.findOne(id);
+
+  if (booking.status !== BookingStatus.PENDING) {
+    throw new ConflictException(
+      'Only pending bookings can be rejected',
+    );
+  }
+
+  booking.status = BookingStatus.REJECTED;
+
+  return booking;
+}
 }
