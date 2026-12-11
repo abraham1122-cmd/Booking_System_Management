@@ -1,36 +1,109 @@
-// import { Injectable } from '@nestjs/common';
+
+
+// import {
+//   Injectable,
+//   NotFoundException,
+// } from '@nestjs/common';
+
+// import { Vehicle } from './entities/vehicle.entity.js';
+// import { vehicles } from './vehicles.store.js';
+// import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
+// import { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
 
 // @Injectable()
-// export class VehiclesService {}
+// export class VehiclesService {
+//   private nextId = 1;
 
+//   // Get all vehicles
+//   findAll(): Vehicle[] {
+//     return vehicles;
+//   }
 
+//   // Get one vehicle
+//   findOne(id: number): Vehicle {
+//     const vehicle = vehicles.find(
+//       (vehicle) => vehicle.id === id,
+//     );
+
+//     if (!vehicle) {
+//       throw new NotFoundException('Vehicle not found');
+//     }
+
+//     return vehicle;
+//   }
+
+//   // Create a vehicle
+//   create(dto: CreateVehicleDto): Vehicle {
+//     const vehicle: Vehicle = {
+//       id: this.nextId++,
+//       brand: dto.brand,
+//       model: dto.model,
+//       year: dto.year,
+//       pricePerDay: dto.pricePerDay,
+//       ownerId: dto.ownerId,
+//       isAvailable: dto.isAvailable ?? true,
+//     };
+
+//     vehicles.push(vehicle);
+
+//     return vehicle;
+//   }
+
+//   // Update a vehicle
+//   update(id: number, dto: UpdateVehicleDto): Vehicle {
+//     const vehicle = this.findOne(id);
+
+//     Object.assign(vehicle, dto);
+
+//     return vehicle;
+//   }
+
+//   // Delete a vehicle
+//   remove(id: number): { message: string } {
+//     const index = vehicles.findIndex(
+//       (vehicle) => vehicle.id === id,
+//     );
+
+//     if (index === -1) {
+//       throw new NotFoundException('Vehicle not found');
+//     }
+
+//     vehicles.splice(index, 1);
+
+//     return { message: 'Vehicle deleted successfully' };
+//   }
+// }
 
 
 
 import {
   Injectable,
   NotFoundException,
+  ForbiddenException,
 } from '@nestjs/common';
 
-import { Vehicle } from './entities/vehicle.entity.js';
 import { vehicles } from './vehicles.store.js';
+import { Vehicle } from './entities/vehicle.entity.js';
 import { CreateVehicleDto } from './dto/create-vehicle.dto.js';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
+import { UserRole } from '../users/entities/user.entity.js';
+
+type AuthenticatedUser = {
+  userId: number;
+  email: string;
+  role: UserRole;
+};
 
 @Injectable()
 export class VehiclesService {
   private nextId = 1;
 
-  // Get all vehicles
   findAll(): Vehicle[] {
     return vehicles;
   }
 
-  // Get one vehicle
   findOne(id: number): Vehicle {
-    const vehicle = vehicles.find(
-      (vehicle) => vehicle.id === id,
-    );
+    const vehicle = vehicles.find((item) => item.id === id);
 
     if (!vehicle) {
       throw new NotFoundException('Vehicle not found');
@@ -39,44 +112,62 @@ export class VehiclesService {
     return vehicle;
   }
 
-  // Create a vehicle
-  create(dto: CreateVehicleDto): Vehicle {
-    const vehicle: Vehicle = {
+  create(
+    dto: CreateVehicleDto,
+    user: AuthenticatedUser,
+  ): Vehicle {
+    const newVehicle: Vehicle = {
       id: this.nextId++,
       brand: dto.brand,
       model: dto.model,
       year: dto.year,
       pricePerDay: dto.pricePerDay,
-      ownerId: dto.ownerId,
+      ownerId: user.userId,
       isAvailable: dto.isAvailable ?? true,
     };
 
-    vehicles.push(vehicle);
+    vehicles.push(newVehicle);
 
-    return vehicle;
+    return newVehicle;
   }
 
-  // Update a vehicle
-  update(id: number, dto: UpdateVehicleDto): Vehicle {
+  update(
+    id: number,
+    dto: UpdateVehicleDto,
+    user: AuthenticatedUser,
+  ): Vehicle {
     const vehicle = this.findOne(id);
+
+    this.checkOwnership(vehicle, user);
 
     Object.assign(vehicle, dto);
 
     return vehicle;
   }
 
-  // Delete a vehicle
-  remove(id: number): { message: string } {
-    const index = vehicles.findIndex(
-      (vehicle) => vehicle.id === id,
-    );
+  remove(id: number, user: AuthenticatedUser): Vehicle {
+    const vehicle = this.findOne(id);
 
-    if (index === -1) {
-      throw new NotFoundException('Vehicle not found');
-    }
+    this.checkOwnership(vehicle, user);
+
+    const index = vehicles.findIndex((item) => item.id === id);
 
     vehicles.splice(index, 1);
 
-    return { message: 'Vehicle deleted successfully' };
+    return vehicle;
+  }
+
+  private checkOwnership(
+    vehicle: Vehicle,
+    user: AuthenticatedUser,
+  ): void {
+    if (
+      user.role !== UserRole.ADMIN &&
+      vehicle.ownerId !== user.userId
+    ) {
+      throw new ForbiddenException(
+        'You can only manage your own vehicles',
+      );
+    }
   }
 }

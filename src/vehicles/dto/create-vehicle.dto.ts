@@ -20,7 +20,7 @@ export class CreateVehicleDto {
   model: string;
 
   @IsInt()
-  @Min(1900)
+  @Min(1500)
   @Max(new Date().getFullYear() + 1)
   year: number;
 
