@@ -1,9 +1,22 @@
+
+
+
 import { Module } from '@nestjs/common';
-import { AiService } from './ai.service.js';
+
 import { AiController } from './ai.controller.js';
+import { AiService } from './ai.service.js';
+
+import { AuthModule } from '../auth/auth.module.js';
+import { VehiclesModule } from '../vehicles/vehicles.module.js';
+import { AvailabilityModule } from '../availiability/availiability.module.js';
 
 @Module({
+  imports: [
+    AuthModule,
+    VehiclesModule,
+    AvailabilityModule,
+  ],
+  controllers: [AiController],
   providers: [AiService],
-  controllers: [AiController]
 })
 export class AiModule {}
