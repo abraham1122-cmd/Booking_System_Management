@@ -8,9 +8,10 @@ export enum UserRole {
 
 export class User {
   id!: number;
-  name!: string;
-  email!: string;
-  password!: string;
-  role!: UserRole;
+  name!: string;  //post man 1
+  email!: string; // postman 2
+  password!: string; //postman 3
+  role!: UserRole; // post man4
   refreshToken?: string
+
 }

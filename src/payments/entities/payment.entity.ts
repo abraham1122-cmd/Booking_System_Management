@@ -16,11 +16,11 @@ export enum PaymentStatus {
 
 export class Payment {
   id!: number;
-  bookingId!: number;
+  bookingId!: number;  // post man 1
   renterId!: number;
   amount!: number;
-  method!: PaymentMethod;
+  method!: PaymentMethod; // post man 2
   status!: PaymentStatus;
-  transactionReference?: string;
+  transactionReference?: string; // post man 3
   createdAt!: string;
 }
