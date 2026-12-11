@@ -1,15 +1,18 @@
 
 
 
-
 import {
   Injectable,
-  BadRequestException,
+  NotFoundException,
+  ConflictException,
 } from '@nestjs/common';
 
 import { VehiclesService } from '../vehicles/vehicles.service.js';
 import { bookings } from '../bookings/bookings.store.js';
-import { BookingStatus } from '../bookings/entities/booking.entity.js';
+
+import {
+  BookingStatus,
+} from '../bookings/entities/booking.entity.js';
 
 import { CheckAvailabilityDto } from './dto/check-availiability.dto.js';
 
@@ -19,49 +22,54 @@ export class AvailiabilityService {
     private readonly vehiclesService: VehiclesService,
   ) {}
 
-  checkAvailability(query: CheckAvailabilityDto) {
-    const {
-      vehicleId,
-      pickupDate,
-      returnDate,
-    } = query;
+  checkAvailability(dto: CheckAvailabilityDto) {
+    const pickup = new Date(dto.pickupDate).getTime();
+    const returning = new Date(dto.returnDate).getTime();
 
-    // 1. Validate the date range
-    const pickupTime = new Date(pickupDate).getTime();
-    const returnTime = new Date(returnDate).getTime();
-
-    if (pickupTime >= returnTime) {
-      throw new BadRequestException(
+    if (
+      !Number.isFinite(pickup) ||
+      !Number.isFinite(returning) ||
+      pickup >= returning
+    ) {
+      throw new ConflictException(
         'Return date must be after pickup date',
       );
     }
 
-    // 2. Check whether the vehicle exists
-    const vehicle = this.vehiclesService.findOne(vehicleId);
+    const today = new Date().toISOString().slice(0, 10);
 
-    // 3. Check whether the vehicle is listed as available
-    if (!vehicle.isAvailable) {
-      return {
-        vehicleId,
-        available: false,
-        message: 'Vehicle is currently unavailable',
-      };
+    if (dto.pickupDate.slice(0, 10) < today) {
+      throw new ConflictException(
+        'Pickup date cannot be in the past',
+      );
     }
 
-    // 4. Find bookings that block availability
-    const activeBookings = bookings.filter(
-      (booking) =>
-        booking.vehicleId === vehicleId &&
-        [
-          BookingStatus.PENDING,
-          BookingStatus.UNDER_REVIEW,
-          BookingStatus.ACCEPTED,
-          BookingStatus.APPROVED,
-        ].includes(booking.status),
+    const vehicle = this.vehiclesService.findOne(
+      dto.vehicleId,
     );
 
-    // 5. Check for overlapping dates
-    const hasConflict = activeBookings.some((booking) => {
+    if (!vehicle.isAvailable) {
+      throw new ConflictException(
+        'This vehicle is currently unavailable',
+      );
+    }
+
+    // These statuses block another reservation.
+    const activeStatuses = [
+      BookingStatus.PENDING,
+      BookingStatus.UNDER_REVIEW,
+      BookingStatus.ACCEPTED,
+      BookingStatus.APPROVED,
+    ];
+
+    const hasConflict = bookings.some((booking) => {
+      if (
+        booking.vehicleId !== dto.vehicleId ||
+        !activeStatuses.includes(booking.status)
+      ) {
+        return false;
+      }
+
       const existingPickup = new Date(
         booking.pickupDate,
       ).getTime();
@@ -70,21 +78,26 @@ export class AvailiabilityService {
         booking.returnDate,
       ).getTime();
 
+      // Check whether the date ranges overlap.
       return (
-        pickupTime < existingReturn &&
-        returnTime > existingPickup
+        pickup < existingReturn &&
+        returning > existingPickup
       );
     });
 
-    // 6. Return availability result
+    if (hasConflict) {
+      throw new ConflictException(
+        'This vehicle is already booked for the selected dates',
+      );
+    }
+
     return {
-      vehicleId,
-      pickupDate,
-      returnDate,
-      available: !hasConflict,
-      message: hasConflict
-        ? 'Vehicle is already booked for these dates'
-        : 'Vehicle is available for the requested dates',
+      vehicleId: dto.vehicleId,
+      pickupDate: dto.pickupDate,
+      returnDate: dto.returnDate,
+      available: true,
+      message: 'Vehicle is available for these dates',
     };
   }
 }
+

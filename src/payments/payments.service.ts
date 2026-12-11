@@ -1,7 +1,4 @@
-// import { Injectable } from '@nestjs/common';
 
-// @Injectable()
-// export class PaymentsService {}
 
 
 
@@ -213,19 +210,30 @@ export class PaymentsService {
   }
 
   // Admin confirms payment
-  confirm(id: number): Payment {
-    const payment = this.findPaymentById(id);
 
-    if (payment.status !== PaymentStatus.PENDING) {
-      throw new ConflictException(
-        'Only pending payments can be confirmed',
-      );
-    }
 
-    payment.status = PaymentStatus.PAID;
+confirm(id: number): Payment {
+  const payment = this.findPaymentById(id);
 
-    return payment;
+  if (payment.status !== PaymentStatus.PENDING) {
+    throw new ConflictException(
+      'Only pending payments can be confirmed',
+    );
   }
+
+  const booking = this.findBooking(payment.bookingId);
+
+  if (booking.status !== BookingStatus.APPROVED) {
+    throw new ConflictException(
+      'Payment can only be confirmed for an approved booking',
+    );
+  }
+
+  payment.status = PaymentStatus.PAID;
+
+  return payment;
+}
+
 
   // Admin marks payment as failed
   fail(id: number): Payment {
