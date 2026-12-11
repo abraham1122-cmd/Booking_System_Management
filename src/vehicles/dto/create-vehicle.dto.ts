@@ -28,9 +28,9 @@ export class CreateVehicleDto {
   @IsPositive()
   pricePerDay: number;
 
-  @IsInt()
-  @IsPositive()
-  ownerId: number;
+//   @IsInt()
+//   @IsPositive()
+//   ownerId: number;
 
   @IsOptional()
   @IsBoolean()

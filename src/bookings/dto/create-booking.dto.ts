@@ -11,9 +11,9 @@ export class CreateBookingDto {
   @Min(1)
   vehicleId: number;
 
-  @IsInt()
-  @Min(1)
-  renterId: number;
+//   @IsInt()
+//   @Min(1)
+//   renterId: number;
 
   @IsDateString()
   pickupDate: string;

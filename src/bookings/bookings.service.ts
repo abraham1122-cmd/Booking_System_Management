@@ -147,7 +147,9 @@ export class BookingsService {
       vehicleId: booking.vehicleId,
       pickupDate: booking.pickupDate,
       returnDate: booking.returnDate,
-    });
+    },
+    booking.id,
+);
 
     booking.status = BookingStatus.APPROVED;
 

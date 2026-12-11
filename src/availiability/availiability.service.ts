@@ -22,7 +22,9 @@ export class AvailiabilityService {
     private readonly vehiclesService: VehiclesService,
   ) {}
 
-  checkAvailability(dto: CheckAvailabilityDto) {
+  checkAvailability(dto: CheckAvailabilityDto,
+    excludeBookingId?: number
+  ) {
     const pickup = new Date(dto.pickupDate).getTime();
     const returning = new Date(dto.returnDate).getTime();
 
@@ -63,6 +65,11 @@ export class AvailiabilityService {
     ];
 
     const hasConflict = bookings.some((booking) => {
+
+      if(booking.id === excludeBookingId){
+        return false
+      }
+     
       if (
         booking.vehicleId !== dto.vehicleId ||
         !activeStatuses.includes(booking.status)
