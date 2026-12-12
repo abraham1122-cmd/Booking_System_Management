@@ -19,6 +19,9 @@ import { AiModule } from './ai/ai.module.js';
 import { ConfigModule } from '@nestjs/config';
 import configuration from './config/configuration.js';
 import { validationSchema } from './config/validation.schema.js';
+import { LoggerMiddleware } from './common/middleware/logger/logger.middleware.js';
+import { NestModule } from '@nestjs/common';
+import { MiddlewareConsumer } from '@nestjs/common';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -50,4 +53,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   controllers: [AppController, UsersController, PaymentsController, AvailiabilityController],
   providers: [AppService, UsersService, PaymentsService, AvailiabilityService],
 })
-export class AppModule {}
+export class AppModule implements NestModule{
+
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+    .apply(LoggerMiddleware)
+    .forRoutes("*")
+  }
+}
