@@ -22,6 +22,8 @@ import { validationSchema } from './config/validation.schema.js';
 import { LoggerMiddleware } from './common/middleware/logger/logger.middleware.js';
 import { NestModule } from '@nestjs/common';
 import { MiddlewareConsumer } from '@nestjs/common';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -34,6 +36,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       validationSchema,
       envFilePath: '.env'
     }),
+
+   ThrottlerModule.forRoot([{
+
+    ttl: 60000,
+    limit: 10,
+   }]),
+
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.
@@ -51,7 +60,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AiModule,
   ],
   controllers: [AppController, UsersController, PaymentsController, AvailiabilityController],
-  providers: [AppService, UsersService, PaymentsService, AvailiabilityService],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    
+    AppService, UsersService, PaymentsService, AvailiabilityService
+
+  ],
 })
 export class AppModule implements NestModule{
 
