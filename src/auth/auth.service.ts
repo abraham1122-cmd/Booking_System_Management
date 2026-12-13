@@ -139,9 +139,7 @@ export class AuthService {
     };
   }
 
-
- 
-
+  
   //////////logout
 
   async logout(refreshToken: string) {
@@ -172,24 +170,8 @@ export class AuthService {
   };
 }
 
-  // // LOGOUT
-  // async logout(userId: number) {
-  //   const user = users.find(
-  //     (item) => item.id === userId,
-  //   );
 
-  //   if (!user) {
-  //     throw new UnauthorizedException('User not found');
-  //   }
 
-  //   user.refreshToken = undefined;
-
-  //   return {
-  //     message: 'Logout successful',
-  //   };
-  // }
-
-  // GENERATE BOTH TOKENS
   private async generateTokens(user: User) {
     const payload = {
       sub: user.id,

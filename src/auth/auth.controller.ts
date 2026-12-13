@@ -42,10 +42,7 @@ export class AuthController {
     return this.authService.refreshTokens(dto.refreshToken);
   }
 
-  // @Post('logout')
-  // logout(@Body('userId') userId: number) {
-  //   return this.authService.logout(Number(userId));
-  // }
+  
 
   @Post('logout')
   logout(@Body()dto: LogoutDto) {
