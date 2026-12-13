@@ -17,6 +17,7 @@ import {
 
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { LogoutDto } from './dto/logout.dto.js';
 
 @Injectable()
 export class AuthService {
@@ -57,12 +58,12 @@ export class AuthService {
 
     users.push(newUser);
 
-    const tokens = await this.generateTokens(newUser);
+    // const tokens = await this.generateTokens(newUser);
 
     return {
       message: 'Registration successful',
       user: this.getSafeUser(newUser),
-      ...tokens,
+      // ...tokens,
     };
   }
 
@@ -138,22 +139,55 @@ export class AuthService {
     };
   }
 
-  // LOGOUT
-  async logout(userId: number) {
-    const user = users.find(
-      (item) => item.id === userId,
+
+ 
+
+  //////////logout
+
+  async logout(refreshToken: string) {
+  let payload;
+
+  try {
+    payload = await this.jwtService.verifyAsync(refreshToken);
+  } catch {
+    throw new UnauthorizedException(
+      'Invalid or expired refresh token',
     );
-
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
-
-    user.refreshToken = undefined;
-
-    return {
-      message: 'Logout successful',
-    };
   }
+
+  const user = users.find(
+    (item) => item.id === payload.sub,
+  );
+
+  if (!user || user.refreshToken !== refreshToken) {
+    throw new UnauthorizedException(
+      'Invalid refresh token',
+    );
+  }
+
+  user.refreshToken = undefined;
+
+  return {
+    message: 'Logout successful',
+  };
+}
+
+  // // LOGOUT
+  // async logout(userId: number) {
+  //   const user = users.find(
+  //     (item) => item.id === userId,
+  //   );
+
+  //   if (!user) {
+  //     throw new UnauthorizedException('User not found');
+  //   }
+
+  //   user.refreshToken = undefined;
+
+  //   return {
+  //     message: 'Logout successful',
+  //   };
+  // }
 
   // GENERATE BOTH TOKENS
   private async generateTokens(user: User) {
