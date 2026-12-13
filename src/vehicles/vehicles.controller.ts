@@ -80,6 +80,7 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../common/guards/roles.guard.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { UserRole } from '../users/entities/user.entity.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 type AuthenticatedRequest = {
   user: {
@@ -89,6 +90,9 @@ type AuthenticatedRequest = {
   };
 };
 
+
+@ApiTags("vehicles")
+ @ApiBearerAuth()
 @Controller('vehicles')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class VehiclesController {
@@ -106,6 +110,7 @@ export class VehiclesController {
     return this.vehiclesService.findOne(id);
   }
 
+ 
   @Post()
   @Roles(UserRole.OWNER, UserRole.ADMIN)
   create(

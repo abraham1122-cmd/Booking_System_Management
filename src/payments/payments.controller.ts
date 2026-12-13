@@ -25,6 +25,7 @@ import { RolesGuard } from '../common/guards/roles.guard.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 
 import { UserRole } from '../users/entities/user.entity.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 type AuthenticatedRequest = {
   user: {
@@ -34,6 +35,9 @@ type AuthenticatedRequest = {
   };
 };
 
+
+@ApiTags("payments")
+@ApiBearerAuth()
 @Controller('payments')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class PaymentsController {

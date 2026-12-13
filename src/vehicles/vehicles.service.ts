@@ -152,9 +152,10 @@ export class VehiclesService {
 
     const index = vehicles.findIndex((item) => item.id === id);
 
-    vehicles.splice(index, 1);
+   return vehicle;
 
-    return vehicle;
+
+    
   }
 
   private checkOwnership(

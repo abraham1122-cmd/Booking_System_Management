@@ -20,6 +20,7 @@ import { LogoutDto } from './dto/logout.dto.js';
 import { ApiBearerAuth } from '@nestjs/swagger';
 
 
+@ApiBearerAuth()
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -42,7 +43,6 @@ export class AuthController {
     return this.authService.refreshTokens(dto.refreshToken);
   }
 
-  
 
   @Post('logout')
   logout(@Body()dto: LogoutDto) {
