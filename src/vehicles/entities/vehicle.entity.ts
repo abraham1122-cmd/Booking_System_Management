@@ -14,4 +14,5 @@ export class Vehicle {
   pricePerDay: number;
   ownerId: number;
   isAvailable: boolean;
+  image: string[];
 }

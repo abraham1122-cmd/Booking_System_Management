@@ -13,7 +13,8 @@ export const vehicles: Vehicle[] = [
         ownerId: 1,
         isAvailable: true,
         pricePerDay: 3000,
-        year: 2001
+        year: 2001,
+        image: [],
 
     }
    

@@ -115,6 +115,7 @@ export class VehiclesService {
   create(
     dto: CreateVehicleDto,
     user: AuthenticatedUser,
+    files: Express.Multer.File[],
   ): Vehicle {
     const newVehicle: Vehicle = {
       id: this.nextId++,
@@ -124,6 +125,10 @@ export class VehiclesService {
       pricePerDay: dto.pricePerDay,
       ownerId: user.userId,
       isAvailable: dto.isAvailable ?? true,
+      image: files.map(
+        (file) => `uploads/${file.filename}`
+    
+    )
     };
 
     vehicles.push(newVehicle);
@@ -154,8 +159,6 @@ export class VehiclesService {
 
    return vehicle;
 
-
-    
   }
 
   private checkOwnership(
