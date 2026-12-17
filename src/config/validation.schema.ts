@@ -3,7 +3,7 @@
 
 //checks whether the environment variables are valid when the application starts.
 
-import  Joi from 'joi';
+import Joi from 'joi';
 
 export const validationSchema = Joi.object({
   PORT: Joi.number().default(3001),

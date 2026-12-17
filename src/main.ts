@@ -4,11 +4,13 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
-import { AppModule } from './app.module.js';
+import { AppModule, ObserveInstrument } from './app.module.js';
 import helmet from 'helmet';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+      instrument: ObserveInstrument
+  });
 
   const configService = app.get(ConfigService);
 
@@ -26,7 +28,7 @@ async function bootstrap() {
     }),
   );
 
-  // CORS
+  
   app.enableCors({
     origin: configService.get<string>('frontendUrl'),
       // methods: ['GET', 'POST', 'PATCH', 'DELETE'],
