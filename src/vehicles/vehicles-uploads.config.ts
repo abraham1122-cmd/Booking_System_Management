@@ -27,7 +27,7 @@ export const vehicleUploadOptions = {
     const allowedTypes = [
       'image/jpeg',
       'image/png',
-      'image/webp',
+      
     ];
 
     if (!allowedTypes.includes(file.mimetype)) {
