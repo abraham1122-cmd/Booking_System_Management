@@ -128,6 +128,127 @@ Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
 
 
 
-///////BOOKING SYSTEM MANAGEMENT
+
+
+
+
+
+<!-- // -->
+
+<!-- ///////BOOKING SYSTEM MANAGEMENT -->
+
+
+
+# Booking Management System
+
+A NestJS backend application for managing vehicle rentals, bookings, users, and payments.
+
+## Project Overview
+
+Shegger Wheels is a vehicle rental management system that connects vehicle owners with renters through a RESTful API.
+
+## Technologies Used
+
+- **NestJS:** Backend framework.
+- **TypeScript:** Programming language.
+- **Node.js:** Runtime environment.
+- **JWT:** User authentication.
+- **Bcrypt:** Password hashing.
+- **Swagger:** API documentation.
+- **Multer:** File uploads.
+
+
+## Features
+
+### Authentication
+- User registration and login.
+- JWT-based authentication.
+- Password hashing.
+- Access and refresh tokens.
+- Protected routes.
+
+### User Management
+- Manage user profiles.
+- Support RENTER, OWNER, and ADMIN roles.
+- Role-based access control.
+
+### Vehicle Management
+- Register and manage vehicles.
+- Retrieve vehicle details.
+- Check vehicle availability.
+- Upload vehicle images.
+- Restrict vehicle management to owners.
+
+### Booking Management
+- Create and manage bookings.
+- Check booking date availability.
+- Approve and reject booking requests.
+- Cancel bookings.
+
+### Payment Management
+- Create payment records.
+- Manage booking payments.
+- Support Cash, TeleBirr, and bank transfer methods.
+
+
+### AI Integration
+- Provide AI-powered//logic-based vehicle recommendations.
+
+## Project Structure
+
+src/
+  auth/
+  users/
+  vehicles/
+  bookings/
+   payments/
+    ai/
+    common/
+   app.module.ts
+└── main.ts
+
+
+
+Configure environment variables
+
+Create a `.env` file and configure:
+
+
+PORT=3001
+NODE_ENV=development
+FRONTEND_URL=http://localhost:3000
+JWT_SECRET=
+
+
+
+
+Server URL: `http://localhost:3001`
+
+## API Documentation
+
+Swagger documentation is available at the configured API documentation endpoint, such as `/api/docs`.
+
+## Testing
+
+- Swagger UI for API exploration.
+
+## Data Storage
+
+The current implementation uses in-memory storage for managing application data, so data resets when the server restarts.
+
+## Future Improvements
+
+- Integrate real database for persistent storage.
+- Improve AI-powered recommendations.
+- Integrate real payment gateways.
+- Add automated testing.
+
+
+## Author
+
+**Project:** Shegger Wheels Booking Management System  
+**Framework:** NestJS  
+**Language:** TypeScript  
+**Project Type:** Backend Capstone Project
 
 
